@@ -37,6 +37,9 @@ export type ConnectionStatus =
 
 export const DEFAULT_MCP_PROXY_LISTEN_PORT = "6277";
 
+// Default proxy address for reverse proxy deployment (set via VITE_DEFAULT_PROXY_ADDRESS at build time)
+const DEFAULT_PROXY_ADDRESS = import.meta.env.VITE_DEFAULT_PROXY_ADDRESS || "";
+
 /**
  * Default configuration for the MCP Inspector, Currently persisted in local_storage in the Browser.
  * Future plans: Provide json config file + Browser local_storage to override default values
@@ -66,7 +69,7 @@ export const DEFAULT_INSPECTOR_CONFIG: InspectorConfig = {
     label: "Inspector Proxy Address",
     description:
       "Set this if you are running the MCP Inspector Proxy on a non-default address. Example: http://10.1.1.22:5577",
-    value: "",
+    value: DEFAULT_PROXY_ADDRESS,
     is_session_item: false,
   },
   MCP_PROXY_AUTH_TOKEN: {

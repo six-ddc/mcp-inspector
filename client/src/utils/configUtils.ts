@@ -17,6 +17,10 @@ export const getMCPProxyAddress = (config: InspectorConfig): string => {
   let proxyFullAddress = config.MCP_PROXY_FULL_ADDRESS.value as string;
   if (proxyFullAddress) {
     proxyFullAddress = proxyFullAddress.replace(/\/+$/, "");
+    // Handle relative paths by prepending origin
+    if (proxyFullAddress.startsWith("/")) {
+      return `${window.location.origin}${proxyFullAddress}`;
+    }
     return proxyFullAddress;
   }
 
@@ -55,6 +59,23 @@ export const getMCPProxyAuthToken = (
   };
 };
 
+// Default transport type (can be set via VITE_DEFAULT_TRANSPORT_TYPE at build time)
+const DEFAULT_TRANSPORT_TYPE = (import.meta.env.VITE_DEFAULT_TRANSPORT_TYPE || "stdio") as
+  | "stdio"
+  | "sse"
+  | "streamable-http";
+
+// Default MCP server URL (can be set via VITE_DEFAULT_MCP_URL at build time)
+// Supports relative paths like "/mcp" which will be resolved against window.location.origin
+const DEFAULT_MCP_URL = import.meta.env.VITE_DEFAULT_MCP_URL || "http://localhost:3001/sse";
+
+const resolveDefaultMcpUrl = (): string => {
+  if (DEFAULT_MCP_URL.startsWith("/")) {
+    return `${window.location.origin}${DEFAULT_MCP_URL}`;
+  }
+  return DEFAULT_MCP_URL;
+};
+
 export const getInitialTransportType = ():
   | "stdio"
   | "sse"
@@ -67,14 +88,14 @@ export const getInitialTransportType = ():
     (localStorage.getItem("lastTransportType") as
       | "stdio"
       | "sse"
-      | "streamable-http") || "stdio"
+      | "streamable-http") || DEFAULT_TRANSPORT_TYPE
   );
 };
 
 export const getInitialSseUrl = (): string => {
   const param = getSearchParam("serverUrl");
   if (param) return param;
-  return localStorage.getItem("lastSseUrl") || "http://localhost:3001/sse";
+  return localStorage.getItem("lastSseUrl") || resolveDefaultMcpUrl();
 };
 
 export const getInitialCommand = (): string => {

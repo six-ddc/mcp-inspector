@@ -9,7 +9,15 @@ import http from "http";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const distPath = join(__dirname, "../dist");
 
+// Base path for reverse proxy deployment (e.g., "/mcp-inspector")
+const BASE_PATH = process.env.INSPECTOR_BASE_PATH || "";
+
 const server = http.createServer((request, response) => {
+  // Strip base path prefix for static file serving when deployed behind reverse proxy
+  if (BASE_PATH && request.url && request.url.startsWith(BASE_PATH)) {
+    request.url = request.url.slice(BASE_PATH.length) || "/";
+  }
+
   const handlerOptions = {
     public: distPath,
     rewrites: [{ source: "/**", destination: "/index.html" }],

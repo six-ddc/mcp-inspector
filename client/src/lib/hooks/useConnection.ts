@@ -591,22 +591,20 @@ export function useConnection({
           proxyHeaders[proxyAuthTokenHeader] = `Bearer ${proxyAuthToken}`;
         }
 
+        // Resolve proxy address once (handles relative paths like "/mcp-proxy")
+        const proxyAddress = getMCPProxyAddress(config);
+
         let mcpProxyServerUrl;
         switch (transportType) {
           case "stdio": {
-            mcpProxyServerUrl = new URL(`${getMCPProxyAddress(config)}/stdio`);
+            mcpProxyServerUrl = new URL(`${proxyAddress}/stdio`);
             mcpProxyServerUrl.searchParams.append("command", command);
             mcpProxyServerUrl.searchParams.append("args", args);
             mcpProxyServerUrl.searchParams.append("env", JSON.stringify(env));
-
-            const proxyFullAddress = config.MCP_PROXY_FULL_ADDRESS
-              .value as string;
-            if (proxyFullAddress) {
-              mcpProxyServerUrl.searchParams.append(
-                "proxyFullAddress",
-                proxyFullAddress,
-              );
-            }
+            mcpProxyServerUrl.searchParams.append(
+              "proxyFullAddress",
+              proxyAddress,
+            );
             transportOptions = {
               authProvider: serverAuthProvider,
               eventSourceInit: {
@@ -627,17 +625,12 @@ export function useConnection({
           }
 
           case "sse": {
-            mcpProxyServerUrl = new URL(`${getMCPProxyAddress(config)}/sse`);
+            mcpProxyServerUrl = new URL(`${proxyAddress}/sse`);
             mcpProxyServerUrl.searchParams.append("url", sseUrl);
-
-            const proxyFullAddressSSE = config.MCP_PROXY_FULL_ADDRESS
-              .value as string;
-            if (proxyFullAddressSSE) {
-              mcpProxyServerUrl.searchParams.append(
-                "proxyFullAddress",
-                proxyFullAddressSSE,
-              );
-            }
+            mcpProxyServerUrl.searchParams.append(
+              "proxyFullAddress",
+              proxyAddress,
+            );
             transportOptions = {
               eventSourceInit: {
                 fetch: (
@@ -657,7 +650,7 @@ export function useConnection({
           }
 
           case "streamable-http":
-            mcpProxyServerUrl = new URL(`${getMCPProxyAddress(config)}/mcp`);
+            mcpProxyServerUrl = new URL(`${proxyAddress}/mcp`);
             mcpProxyServerUrl.searchParams.append("url", sseUrl);
             transportOptions = {
               eventSourceInit: {
